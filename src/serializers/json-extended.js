@@ -16,6 +16,7 @@ const PREFIX_SET = "[[ST]]";
 const PREFIX_DATE = "[[DT]]";
 const PREFIX_BUFFER = "[[BF]]";
 const PREFIX_REGEXP = "[[RE]]";
+const PREFIX_STRING = "[[ES]]";
 
 /**
  * Import types
@@ -73,6 +74,8 @@ class JSONExtSerializer extends BaseSerializer {
 			return PREFIX_REGEXP + v.flags + "|" + v.source;
 		} else if (Buffer.isBuffer(v)) {
 			return PREFIX_BUFFER + v.toString("base64");
+		} else if (typeof v === "string" && v.charAt(0) === "[" && v.charAt(1) === "[") {
+			return PREFIX_STRING + v;
 		} else if (this.hasCustomTypes) {
 			for (const custom of this.opts.customs) {
 				if (custom.check(v, key, obj)) {
@@ -108,6 +111,8 @@ class JSONExtSerializer extends BaseSerializer {
 					// eslint-disable-next-line security/detect-non-literal-regexp
 					return new RegExp(p.join("|"), flags);
 				}
+				case PREFIX_STRING:
+					return value.slice(6);
 				default: {
 					if (this.hasCustomTypes) {
 						for (const custom of this.opts.customs) {
